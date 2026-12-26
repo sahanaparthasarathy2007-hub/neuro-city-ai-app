@@ -1,0 +1,198 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#102b4e">
+<link rel="manifest" href="manifest.json">
+<title>NEURO CITY AI</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f1f5f9;
+    color: #172b4d;
+}
+
+.header {
+    background: #102b4e;
+    color: white;
+    padding: 25px 20px;
+    border-radius: 0 0 25px 25px;
+}
+
+.header h1 {
+    margin: 0;
+    font-size: 25px;
+}
+
+.header p {
+    color: #cbd5e1;
+}
+
+.container {
+    padding: 20px;
+}
+
+.welcome {
+    background: white;
+    padding: 18px;
+    border-radius: 15px;
+    margin-bottom: 20px;
+}
+
+.card {
+    background: white;
+    padding: 18px;
+    border-radius: 15px;
+    margin-bottom: 15px;
+    box-shadow: 0 3px 10px #00000010;
+}
+
+.card h3 {
+    margin-top: 0;
+}
+
+.card p {
+    color: #64748b;
+    font-size: 14px;
+}
+
+button {
+    width: 100%;
+    padding: 13px;
+    border: none;
+    border-radius: 10px;
+    background: #e0f2fe;
+    color: #075985;
+    font-size: 15px;
+    font-weight: bold;
+}
+
+.sos button {
+    background: #dc2626;
+    color: white;
+}
+
+.footer {
+    text-align: center;
+    padding: 20px;
+    color: #64748b;
+    font-size: 12px;
+}
+select {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    font-size: 15px;
+    background: white;
+}
+</style>
+</head>
+<script>
+
+function sendSOS() {
+    let confirmSOS = confirm(
+        "Are you in an emergency? Do you want to send SOS?"
+    );
+
+    if (confirmSOS) {
+        if ("geolocation" in navigator) {
+            navigator.geolocation.getCurrentPosition(
+                function(position) {
+                    let latitude = position.coords.latitude;
+                    let longitude = position.coords.longitude;
+
+                    alert(
+                        "Location captured successfully!\n" +
+                        "Latitude: " + latitude + "\n" +
+                        "Longitude: " + longitude
+                    );
+                },
+                function(error) {
+                    alert(
+                        "Unable to get location. Please allow location permission."
+                    );
+                }
+            );
+        } else {
+            alert("GPS location is not supported by this browser.");
+        }
+    }
+}
+if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./service-worker.js")
+            .then(() => console.log("Offline support enabled"))
+            .catch(error => console.log("Service Worker error:", error));
+    });
+}
+
+</script>
+
+<body>
+
+<div class="header">
+    <h1>🌊 NEURO CITY AI</h1>
+    <p>Urban Flood Safety System</p>
+</div>
+
+<div class="container">
+
+    <div class="welcome">
+        <h2>Welcome, Citizen!</h2>
+        <p>Stay alert. Stay safe.</p>
+    </div>
+
+    <div class="card">
+        <h3>🌧️ Flood Prediction</h3>
+        <p>Check flood risk information.</p>
+        <button>Check Flood Risk</button>
+    </div>
+
+    <div class="card">
+        <h3>🗺️ Flood Risk Map</h3>
+        <p>View flood-affected and risk zones.</p>
+        <button>View Map</button>
+    </div>
+
+    <div class="card">
+        <h3>🛣️ Safe Route Finder</h3>
+        <p>Explore alternative safe routes.</p>
+        <button>Find Safe Route</button>
+    </div>
+
+    
+<div class="card sos">
+    <h3>🚨 Emergency SOS</h3>
+    <p>Select your emergency situation.</p>
+
+    <select id="emergencyType">
+        <option value="">Select Emergency</option>
+        <option value="Trapped in Flood">Trapped in Flood</option>
+        <option value="Water Entered Home">Water Entered Home</option>
+        <option value="Medical Emergency">Medical Emergency</option>
+        <option value="Need Rescue">Need Rescue</option>
+        <option value="Other Emergency">Other Emergency</option>
+    </select>
+
+    <br><br>
+
+    <button onclick="sendSOS()">SEND SOS</button>
+</div>
+
+
+
+<div class="footer">
+    NEURO CITY AI | Citizen Safety Application
+</div>
+
+</body>
+</html>

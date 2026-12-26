@@ -1,0 +1,11 @@
+
+{
+  "name": "NEURO CITY AI",
+  "short_name": "NEURO CITY",
+  "description": "Urban Flood Safety and Emergency Response App",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f1f5f9",
+  "theme_color": "#102b4e",
+  "orientation": "portrait"
+}
