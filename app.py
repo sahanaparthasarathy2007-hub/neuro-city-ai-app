@@ -87,13 +87,14 @@ def show_home():
 
 # ---------------- FLOOD PREDICTION ----------------
 
+
 def show_flood_prediction():
 
     st.title("🌊 AI-Based Flood Prediction")
 
     st.write(
-        "Enter environmental details to estimate "
-        "the flood risk using the trained model."
+        "Enter environmental details to estimate the flood risk "
+        "using the trained machine learning model."
     )
 
     if not os.path.exists(MODEL_PATH):
@@ -105,137 +106,137 @@ def show_flood_prediction():
         return
 
     try:
-
         model, labels = load_model()
 
-        if not hasattr(model, "feature_names_in_"):
-            st.error("Model feature names are unavailable.")
-            return
+    except Exception as error:
+        st.error("Unable to load flood model.")
+        st.code(str(error))
+        return
 
-        features = list(model.feature_names_in_)
+    required_features = [
+        "rainfall_mm",
+        "water_level_m",
+        "humidity",
+        "drainage_capacity",
+        "elevation_m",
+        "distance_to_river_km"
+    ]
 
-        required_features = [
-            "rainfall_mm",
-            "water_level_m",
-            "humidity",
-            "drainage_capacity",
-            "elevation_m",
-            "distance_to_river_km"
-        ]
+    features = list(
+        getattr(model, "feature_names_in_", required_features)
+    )
 
-        if set(features) != set(required_features):
-            st.error("Flood model features do not match.")
-            st.write("Model features:", features)
-            return
+    if set(features) != set(required_features):
+        st.error("Flood model features do not match.")
+        st.write("Expected features:", required_features)
+        st.write("Available features:", features)
+        return
 
-        st.header("Environmental Information")
+    st.subheader("Environmental Information")
 
-        col1, col2 = st.columns(2)
+    col1, col2 = st.columns(2)
 
-        with col1:
+    with col1:
+        rainfall = st.number_input(
+            "Rainfall (mm)", min_value=0.0, value=50.0
+        )
 
-            rainfall = st.number_input(
-                "Rainfall (mm)",
-                min_value=0.0,
-                value=50.0
-            )
+        water_level = st.number_input(
+            "Water Level (m)", min_value=0.0, value=2.0
+        )
 
-            water_level = st.number_input(
-                "Water Level (m)",
-                min_value=0.0,
-                value=2.0
-            )
+        humidity = st.number_input(
+            "Humidity (%)",
+            min_value=0.0,
+            max_value=100.0,
+            value=60.0
+        )
 
-            humidity = st.number_input(
-                "Humidity (%)",
-                min_value=0.0,
-                max_value=100.0,
-                value=60.0
-            )
+    with col2:
+        drainage = st.number_input(
+            "Drainage Capacity", min_value=0.0, value=50.0
+        )
 
-        with col2:
+        elevation = st.number_input(
+            "Elevation (m)", value=10.0
+        )
 
-            drainage = st.number_input(
-                "Drainage Capacity",
-                min_value=0.0,
-                value=50.0
-            )
+        distance = st.number_input(
+            "Distance to River (km)", min_value=0.0, value=5.0
+        )
 
-            elevation = st.number_input(
-                "Elevation (m)",
-                value=10.0
-            )
+    if st.button("🔍 Predict Flood Risk", type="primary"):
 
-            distance = st.number_input(
-                "Distance to River (km)",
-                min_value=0.0,
-                value=5.0
-            )
+        input_values = {
+            "rainfall_mm": rainfall,
+            "water_level_m": water_level,
+            "humidity": humidity,
+            "drainage_capacity": drainage,
+            "elevation_m": elevation,
+            "distance_to_river_km": distance
+        }
 
-        st.divider()
-
-        if st.button(
-            "Predict Flood Risk",
-            type="primary",
-            use_container_width=True
-        ):
-
-            input_values = {
-                "rainfall_mm": rainfall,
-                "water_level_m": water_level,
-                "humidity": humidity,
-                "drainage_capacity": drainage,
-                "elevation_m": elevation,
-                "distance_to_river_km": distance
-            }
-
+        try:
             input_data = pd.DataFrame([input_values])
             input_data = input_data[features]
 
             prediction = model.predict(input_data)[0]
-            probabilities = model.predict_proba(input_data)[0]
 
-            risk = labels.get(int(prediction), str(prediction))
+            if isinstance(labels, dict):
+                risk = labels.get(
+                    prediction,
+                    labels.get(str(prediction), str(prediction))
+                )
+            else:
+                risk = str(prediction)
 
             st.divider()
-            st.header("Prediction Result")
+            st.subheader("Prediction Result")
 
-            if risk == "High":
+            risk_text = str(risk).strip().lower()
+
+            if risk_text == "high":
                 st.error("🔴 Estimated Flood Risk: HIGH")
 
-            elif risk == "Medium":
+            elif risk_text == "medium":
                 st.warning("🟠 Estimated Flood Risk: MEDIUM")
 
-            elif risk == "Low":
+            elif risk_text == "low":
                 st.success("🟢 Estimated Flood Risk: LOW")
 
             else:
                 st.info(f"Estimated Flood Risk: {risk}")
 
-            st.subheader("Flood Risk Probability")
+            if hasattr(model, "predict_proba"):
+                probabilities = model.predict_proba(input_data)[0]
 
-            probability_data = pd.DataFrame({
-                "Risk Category": [
-                    labels.get(int(cls), str(cls))
-                    for cls in model.classes_
-                ],
-                "Probability (%)": probabilities * 100
-            })
+                if hasattr(model, "classes_"):
+                    probability_data = pd.DataFrame({
+                        "Risk Category": [
+                            labels.get(cls, str(cls))
+                            if isinstance(labels, dict)
+                            else str(cls)
+                            for cls in model.classes_
+                        ],
+                        "Probability (%)": probabilities * 100
+                    })
 
-            st.bar_chart(
-                probability_data.set_index("Risk Category")
-            )
+                    st.subheader("Flood Risk Probability")
+                    st.bar_chart(
+                        probability_data.set_index("Risk Category")
+                    )
 
             st.subheader("Environmental Input Details")
             st.dataframe(input_data, use_container_width=True)
 
             st.info(
-                "Academic prototype estimate based on the "
-                "training dataset. Not an official live warning."
+                "Academic prototype estimate based on the trained "
+                "dataset. This is not an official live flood warning."
             )
 
-    except Exception as error:
-        st.error(f"Prediction Error: {error}")
+        except Exception as error:
+            st.error("Flood Prediction Error:")
+            st.code(str(error))
 
 
 # ---------------- ANOMALY DETECTION ----------------
